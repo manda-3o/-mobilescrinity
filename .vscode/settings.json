@@ -1,0 +1,6 @@
+{
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "cfs.configureWorkspace": "Yes",
+    "cfs.home.openAtStartup": "Yes",
+    "github.copilot.nextEditSuggestions.enabled": true
+}

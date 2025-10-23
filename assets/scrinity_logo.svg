@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGrad" x1="0" x2="1">
+      <stop offset="0%" stop-color="#071027" />
+      <stop offset="50%" stop-color="#0f1f3f" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+
+    <!-- Neon gradient for text -->
+    <linearGradient id="neonGrad" x1="0" x2="1">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="50%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+
+    <!-- Soft glow filter -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4.5" result="coloredBlur" />
+      <feMerge>
+        <feMergeNode in="coloredBlur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Decorative circular strokes -->
+    <radialGradient id="circleGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#102040" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+    </radialGradient>
+
+    <!-- Hexagon path for reuse -->
+    <symbol id="hex">
+      <path d="M50 15 L85 35 L85 70 L50 90 L15 70 L15 35 Z" fill="none" stroke="rgba(139,92,246,0.25)" stroke-width="2"/>
+    </symbol>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="url(#bgGrad)" />
+
+  <!-- Outer decorative circle -->
+  <g transform="translate(256,256)">
+    <circle r="170" fill="url(#circleGrad)" stroke="#0b244d" stroke-width="2" />
+    <g filter="url(#glow)">
+      <circle r="186" fill="none" stroke="#1e3a8a" stroke-width="1.5" opacity="0.12"/>
+      <circle r="200" fill="none" stroke="#8b5cf6" stroke-width="1" opacity="0.06"/>
+    </g>
+
+    <!-- Circular tech lines -->
+    <g stroke="#08305a" stroke-width="1" opacity="0.7">
+      <path d="M -160 0 A 160 160 0 0 0 160 0" fill="none"/>
+      <path d="M 0 -160 A 160 160 0 0 0 0 160" fill="none" transform="rotate(60)"/>
+      <circle r="120" fill="none" stroke="#0b3350" stroke-dasharray="6 10" opacity="0.5" />
+    </g>
+
+    <!-- Floating hexagons -->
+    <g transform="translate(-120,-120) scale(0.9)">
+      <use href="#hex" transform="translate(-10,-10)"/>
+      <use href="#hex" transform="translate(40,-4)"/>
+    </g>
+    <g transform="translate(140,-90) scale(0.8)">
+      <use href="#hex" transform="translate(-10,-10)"/>
+    </g>
+
+    <!-- Kanban columns -->
+    <g transform="translate(-120,-40)">
+      <!-- Column backgrounds -->
+      <rect x="0" y="0" width="80" height="150" rx="8" fill="#071733" opacity="0.9" stroke="#132a55" />
+      <rect x="120" y="0" width="80" height="150" rx="8" fill="#071733" opacity="0.9" stroke="#132a55" />
+      <rect x="240" y="0" width="80" height="150" rx="8" fill="#071733" opacity="0.9" stroke="#132a55" />
+
+      <!-- Cards in column 1 -->
+      <g transform="translate(8,12)">
+        <rect width="64" height="28" rx="6" fill="#0f2b5a" stroke="#18407a" />
+        <rect y="40" width="64" height="28" rx="6" fill="#07213f" stroke="#12345a" />
+      </g>
+
+      <!-- Cards in column 2 -->
+      <g transform="translate(128,10)">
+        <rect width="64" height="28" rx="6" fill="#0b2450" stroke="#1b3f7a" />
+        <rect y="40" width="64" height="28" rx="6" fill="#071a37" stroke="#0f2f56" />
+      </g>
+
+      <!-- Cards in column 3 -->
+      <g transform="translate(248,8)">
+        <rect width="64" height="28" rx="6" fill="#08264a" stroke="#16406f" />
+        <rect y="40" width="64" height="28" rx="6" fill="#071728" stroke="#0f2748" />
+      </g>
+
+      <!-- Connection points (dots + lines) -->
+      <g stroke="#06b6d4" opacity="0.85">
+        <circle cx="92" cy="30" r="3" fill="#06b6d4" />
+        <line x1="92" y1="30" x2="128" y2="30" stroke-width="1" stroke-opacity="0.6" />
+
+        <circle cx="212" cy="50" r="3" fill="#8b5cf6" />
+        <line x1="172" y1="50" x2="212" y2="50" stroke-width="1" stroke-opacity="0.5" />
+      </g>
+
+    </g>
+
+    <!-- Hexagons overlay for tech effect -->
+    <g transform="translate(-200,110) scale(0.7)" opacity="0.55">
+      <use href="#hex" />
+    </g>
+    <g transform="translate(140,120) scale(0.85)" opacity="0.45">
+      <use href="#hex" />
+    </g>
+
+    <!-- Center subtle grid / glow behind kanban -->
+    <circle r="60" fill="#06122a" opacity="0.6" />
+    <g filter="url(#glow)">
+      <circle r="58" fill="none" stroke="url(#neonGrad)" stroke-width="2" opacity="0.18" />
+    </g>
+
+    <!-- App name inside circle, bottom -->
+    <g transform="translate(0,120)">
+      <!-- Text glow background -->
+      <text x="0" y="22" text-anchor="middle" font-family="Orbitron, Rajdhani, sans-serif" font-weight="700" font-size="36" fill="url(#neonGrad)" style="letter-spacing:2px;">
+        SCRINITY
+      </text>
+      <!-- Outer neon stroke via duplicate for glow effect -->
+      <text x="0" y="22" text-anchor="middle" font-family="Orbitron, Rajdhani, sans-serif" font-weight="700" font-size="36" fill="none" stroke="#06b6d4" stroke-width="0.8" opacity="0.6" style="filter:url(#glow);">
+        SCRINITY
+      </text>
+    </g>
+
+  </g>
+</svg>

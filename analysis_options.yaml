@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - archived_tests/**
+    - tmp_tests/**
+    - test/**
+
+linter:
+  rules:
+    # project-wide lint rules can be customized here
+    avoid_print: false

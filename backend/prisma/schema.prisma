@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                   @id @default(cuid())
+  externalId            String                   @unique
+  email                 String                   @unique
+  username              String
+  avatarUrl        String?
+  status                String                   @default("offline")
+  unreadMessageCounts   Json?
+
+  // Relations
+  projectMembers        ProjectMember[]
+  workspaceMembers      WorkspaceMember[]
+  taskMembers           TaskMember[]
+  sentMessages          Message[]                @relation("SenderMessages")
+  conversationsAsParticipantA Conversation[] @relation("ParticipantA")
+  conversationsAsParticipantB Conversation[] @relation("ParticipantB")
+  sentInvitations       Invitation[]             @relation("Inviter")
+  receivedInvitations   Invitation[]             @relation("Invitee")
+  notifications         Notification[]
+  activities            Activity[]
+  uploadedFiles         File[]
+  
+  userBlocks            UserBlock[]              @relation("Blocker")
+  blockedByUsers        UserBlock[]              @relation("Blocked")
+  conversationSettings  UserConversationSettings[]
+
+  archivedConversations ArchivedConversation[]
+}
+
+model UserBlock {
+  blockerId  String
+  blockedId  String
+  blocker    User   @relation("Blocker", fields: [blockerId], references: [id])
+  blocked    User   @relation("Blocked", fields: [blockedId], references: [id])
+  
+  @@id([blockerId, blockedId])
+}
+
+model UserConversationSettings {
+  id             String       @id @default(cuid())
+  userId         String
+  conversationId String
+  isMuted        Boolean      @default(false)
+  isBlocked      Boolean      @default(false)
+
+  user           User         @relation(fields: [userId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+
+  @@unique([userId, conversationId])
+}
+
+
+model Workspace {
+  id         String            @id @default(cuid())
+  name       String
+  isArchived Boolean           @default(false)
+  messages   Message[]
+  projects   Project[]
+  members    WorkspaceMember[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        RoleWorkspace
+  user        User          @relation(fields: [userId], references: [id])
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id])
+
+  @@unique([userId, workspaceId])
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  title       String
+  content     String?
+  createdAt   DateTime        @default(now())
+  startDate   DateTime?
+  dueDate     DateTime?
+  isArchived  Boolean         @default(false)
+  workspaceId String?
+  parentId    String?
+  type        ProjecType      @default(PROJECT)
+  columns     Column[]
+  messages    Message[]
+  workspace   Workspace?      @relation(fields: [workspaceId], references: [id])
+  members     ProjectMember[]
+  tags        Tag[]
+  tasks       Task[]
+}
+
+model ProjectMember {
+  id        String      @id @default(cuid())
+  userId    String
+  projectId String
+  role      RoleProject
+  project   Project     @relation(fields: [projectId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
+
+  @@unique([userId, projectId])
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String
+  color     String?
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id])
+  taskTags  TaskTag[]
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  startDate   DateTime?
+  dueDate     DateTime?
+  projectId   String
+  columnId    String
+  isComplete  Boolean      @default(false)
+  checkList   Json?
+  reminder    String?
+  messages    Message[]
+  column      Column       @relation(fields: [columnId], references: [id])
+  project     Project      @relation(fields: [projectId], references: [id])
+  assignees   TaskMember[]
+  tags        TaskTag[]
+}
+
+model TaskMember {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  role      RoleTask @default(ASSIGNEE)
+  avatarUrl String?
+  task      Task     @relation(fields: [taskId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, taskId])
+}
+
+model TaskTag {
+  id     String @id @default(cuid())
+  taskId String
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id])
+  task   Task   @relation(fields: [taskId], references: [id])
+
+  @@unique([taskId, tagId])
+}
+
+model Column {
+  id        String  @id @default(cuid())
+  name      String
+  position  Int
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  tasks     Task[]
+}
+
+
+model Message {
+  id               String       @id @default(cuid())
+  content          String?
+  createdAt        DateTime     @default(now())
+  deletedAt        DateTime?
+  status           String       @default("sent")
+  read             Boolean       @default(false)
+  deletedByUserId  String?
+
+  sender           User         @relation("SenderMessages", fields: [senderId], references: [id])
+  senderId         String
+  conversation     Conversation? @relation(fields: [conversationId], references: [id])
+  conversationId   String?
+  workspaceId      String?
+  workspace        Workspace?   @relation(fields: [workspaceId], references: [id])
+  projectId        String?
+  project          Project?     @relation(fields: [projectId], references: [id])
+  taskId           String?
+  task             Task?        @relation(fields: [taskId], references: [id])
+  type             MessageType
+}
+
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  targetType TypeCible
+  targetId   String
+  date       DateTime
+  user       User      @relation(fields: [userId], references: [id])
+}
+
+model Activity {
+  id         String    @id @default(cuid())
+  userId     String
+  action     String
+  targetType TypeCible
+  targetId   String
+  user       User      @relation(fields: [userId], references: [id])
+}
+
+model Invitation {
+  id         String           @id @default(cuid())
+  inviterId  String
+  inviteeId  String?
+  targetType CibleInvitation
+  targetId   String
+  type       TypeInvitation
+  status     StatusInvitation @default(PENDING)
+  sentDate   DateTime         @default(now())
+  expireDate DateTime?
+  role       String           @default("VIEWER")
+  password   String?
+  invitee    User?            @relation("Invitee", fields: [inviteeId], references: [id])
+  inviter    User             @relation("Inviter", fields: [inviterId], references: [id])
+}
+
+model File {
+  id           String    @id @default(cuid())
+  fileName     String
+  uploadedAt   DateTime  @default(now())
+  uploadedById String
+  targetType   TypeCible
+  targetId     String
+  bucket       String
+  checksum     String?
+  contentType  String
+  deletedAt    DateTime?
+  metadata     Json?
+  objectKey    String    @unique
+  size         Int
+  uploadedBy   User      @relation(fields: [uploadedById], references: [id])
+
+  @@index([targetType, targetId])
+}
+
+model Reminder {
+  id String @id @default(cuid())
+  task_id String
+  email String
+  due_date DateTime
+  status  String
+  subject     String
+  body_text   String
+  body_html   String
+  sent_at DateTime
+}
+
+
+model Conversation {
+  id                     String                     @id @default(cuid())
+  participantA           User                       @relation("ParticipantA", fields: [participantAId], references: [id])
+  participantAId         String
+  participantB           User                       @relation("ParticipantB", fields: [participantBId], references: [id])
+  participantBId         String
+  messages               Message[]
+  
+  isClearedForUserA      Boolean                    @default(false)
+  isClearedForUserB      Boolean                    @default(false)
+
+  userSettings           UserConversationSettings[]
+
+  archivedConversations ArchivedConversation[]
+
+  @@unique([participantAId, participantBId])
+}
+model ArchivedConversation {
+  id             String       @id @default(uuid())
+  userId         String
+  conversationId String
+  user           User         @relation(fields: [userId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+
+  @@unique([userId, conversationId])
+}
+
+
+
+enum RoleWorkspace {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ProjecType {
+  PROJECT
+  PARENT
+  SUBPROJECT
+}
+
+enum RoleProject {
+  ADMIN
+  COLLABORATOR
+  VIEWER
+}
+
+enum RoleTask {
+  ASSIGNEE
+  VIEWER
+}
+
+enum MessageType {
+  DIRECT
+  WORKSPACE
+  PROJECT
+  TASK
+}
+
+enum TypeCible {
+  MESSAGE
+  WORKSPACE
+  PROJECT
+  TASK
+}
+
+enum TypeInvitation {
+  DIRECT
+  LINK
+}
+
+enum StatusInvitation {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum CibleInvitation {
+  WORKSPACE
+  PROJECT
+}

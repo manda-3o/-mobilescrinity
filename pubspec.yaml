@@ -1,0 +1,46 @@
+name: scrinite
+description: Application de gestion de projets Scrinité
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  provider: ^6.0.5
+  dio: ^5.1.1
+  dartz: ^0.10.1
+  font_awesome_flutter: ^10.4.0
+  shared_preferences: ^2.2.0
+  flutter_secure_storage: ^8.0.0
+  connectivity_plus: ^4.0.1
+  intl: ^0.18.1
+  image_picker: ^0.8.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  mockito: ^5.5.1
+  build_runner: ^2.4.6
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/scrinity_logo.png
+    - assets/avatar_placeholder.png
+    - assets/images/
+    - assets/icons/
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
